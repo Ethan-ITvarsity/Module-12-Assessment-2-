@@ -1,0 +1,151 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Contact</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+
+<body class="bg-light" onload="getContact()">
+    <div class="container py-4">
+        <h2 class="text-center fw-bold mb-4">Contact Details</h2>
+        <div class="text-center mb-3" id="avatarImage"></div>
+        <div class="card shadow rounded-4 p-4">
+            <form id="editForm">
+
+                <div class="mb-3">
+                    <label class="form-label">First name</label>
+                    <input type="text" name="firstname" id="firstname" class="form-control rounded-3" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Last name</label>
+                    <input type="text" name="lastname" id="lastname" class="form-control rounded-3" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mobile</label>
+                    <input type="text" name="mobile" id="mobile" class="form-control rounded-3" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="text" name="email" id="email" class="form-control rounded-3" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" id="avatarLabel" hidden>Change profile image</label>
+                    <input type="file" name="avatar" id="avatar" class="form-control rounded-3" hidden>
+                </div>
+
+                <button type="submit" id="submitForm"
+                    class="btn btn-success w-100 mt-3 rounded-3" hidden>✔ Save Changes</button>
+            </form>
+        </div>
+
+        <div class="mt-4">
+            <button id="homeLink" class="btn btn-secondary w-100 mb-2 rounded-3">⬅ Home</button>
+            <button id="editContact" class="btn btn-primary w-100 mb-2 rounded-3">✏ Edit Contact</button>
+            <button id="deleteContact" class="btn btn-danger w-100 rounded-3">🗑 Delete Contact</button>
+        </div>
+
+    </div>
+
+    <script src="config.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script>
+        var id = getId();
+
+        document.getElementById("homeLink").addEventListener('click', homelink);
+        document.getElementById("editContact").addEventListener('click', editContact);
+        document.getElementById("submitForm").addEventListener('click', submitForm);
+        document.getElementById("deleteContact").addEventListener('click', deleteContact);
+
+        function getId() {
+            var url = window.location.href;
+            var pos = url.search("=");
+            return url.slice(pos + 1);
+        }
+
+        function getContact() {
+            fetch(rootPath + 'controller/get-contacts/?id=' + id)
+            .then(response => response.json())
+            .then(data => displayOutput(data));
+        }
+
+        function homelink() {
+            window.open("index.html", "_self");
+        }
+
+        function displayOutput(data) {
+            let avatarImg = `
+                <img src="${rootPath}/controller/uploads/${data[0].avatar}"
+                class="rounded-circle shadow"
+                width="180" height="180" style="object-fit:cover;" />
+            `;
+            document.getElementById("avatarImage").innerHTML = avatarImg;
+
+            document.getElementById("firstname").value = data[0].firstname;
+            document.getElementById("lastname").value = data[0].lastname;
+            document.getElementById("mobile").value = data[0].mobile;
+            document.getElementById("email").value = data[0].email;
+        }
+
+        function editContact() {
+            document.getElementById("firstname").readOnly = false;
+            document.getElementById("lastname").readOnly = false;
+            document.getElementById("mobile").readOnly = false;
+            document.getElementById("email").readOnly = false;
+            document.getElementById("avatar").hidden = false;
+            document.getElementById("avatarLabel").hidden = false;
+            document.getElementById("submitForm").hidden = false;
+        }
+
+        function submitForm(e) {
+            e.preventDefault();
+
+            const apikey = localStorage.getItem("apiKey"); // FIXED
+
+            const form = new FormData(document.querySelector('#editForm'));
+            form.append('apiKey', apikey);
+            form.append('id', id);
+
+            fetch(rootPath + 'controller/edit-contact/', {
+                method: 'POST',
+                headers: { 'Accept':'application/json, *.*' },
+                body: form
+            })
+            .then(response => response.text())
+            .then(data => {
+                if (data == "1") {
+                    alert("Contact edited");
+                    homelink();
+                } else {
+                    alert(data);
+                    homelink();
+                }
+            });
+        }
+
+        function deleteContact() {
+            var confirmDelete = confirm("Delete contact. Are you sure?");
+
+            if (confirmDelete) {
+                fetch(rootPath + "controller/delete-contact/?id=" + id)
+                .then(response => response.text())
+                .then(data => {
+                    if (data == "1") {
+                        alert("Contact deleted");
+                        homelink();
+                    } else {
+                        alert(data);
+                    }
+                });
+            }
+        }
+
+    </script>
+
+</body>
+</html>
+

@@ -1,0 +1,31 @@
+
+body {
+    background: #f2f2f7;
+    font-family: Arial, sans-serif;
+}
+
+.card {
+    border-radius: 20px;
+}
+
+.contact-row {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.contact-row:hover {
+    background: #e9ecef;
+}
+
+.contact-img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+    border: 2px solid #ddd;
+}
+
+button {
+    border-radius: 12px !important;
+    padding: 12px;
+    font-size: 16px;
+}
